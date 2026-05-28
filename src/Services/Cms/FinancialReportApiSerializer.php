@@ -48,6 +48,7 @@ final class FinancialReportApiSerializer
     private static function serializeRow(object $row, bool $isLeagueSource): array
     {
         $source = $row->source ?? null;
+        $resolvedDrillDown = self::resolveDrillDown($source);
         $playingDay = null;
         $franchiseName = null;
 
@@ -59,12 +60,7 @@ final class FinancialReportApiSerializer
         return [
             'label' => (string) ($source->text ?? ''),
             'inactive' => ! (bool) ($row->count ?? false),
-            'drill_down' => [
-                'level' => isset($source->level) ? (int) $source->level : null,
-                'source_id' => isset($source->sourceId) ? (int) $source->sourceId : null,
-                'previous_id' => isset($source->previousId) ? (int) $source->previousId : null,
-                'league_id' => isset($source->leagueId) ? (int) $source->leagueId : null,
-            ],
+            'drill_down' => $resolvedDrillDown,
             'playing_day' => $playingDay,
             'franchise_name' => $franchiseName,
             'leagues_qty' => self::value($row, 'leaguesQty'),
@@ -142,6 +138,44 @@ final class FinancialReportApiSerializer
     private static function value(object $row, string $key): mixed
     {
         return property_exists($row, $key) ? $row->{$key} : null;
+    }
+
+    /**
+     * @return array{level: int|null, source_id: int|null, previous_id: int|null, league_id: int|null}
+     */
+    private static function resolveDrillDown(?object $source): array
+    {
+        $fallback = [
+            'level' => isset($source->level) ? (int) $source->level : null,
+            'source_id' => isset($source->sourceId) ? (int) $source->sourceId : null,
+            'previous_id' => isset($source->previousId) ? (int) $source->previousId : null,
+            'league_id' => isset($source->leagueId) ? (int) $source->leagueId : null,
+        ];
+
+        $url = (string) ($source->url ?? '');
+        if ($url === '') {
+            return $fallback;
+        }
+
+        if (preg_match('#/financial-report/(\d+)/(\d+)(?:/(\d+))?#', $url, $matches)) {
+            return [
+                'level' => isset($matches[1]) ? (int) $matches[1] : null,
+                'source_id' => isset($matches[2]) ? (int) $matches[2] : null,
+                'previous_id' => isset($matches[3]) ? (int) $matches[3] : null,
+                'league_id' => null,
+            ];
+        }
+
+        if (preg_match('#/leagues/(\d+)#', $url, $matches)) {
+            return [
+                'level' => null,
+                'source_id' => null,
+                'previous_id' => null,
+                'league_id' => isset($matches[1]) ? (int) $matches[1] : null,
+            ];
+        }
+
+        return $fallback;
     }
 
     /**
