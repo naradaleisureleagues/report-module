@@ -1,0 +1,42 @@
+{
+    "name": "leisure-leagues/report-module",
+    "description": "Report Module",
+    "keywords": [
+        "Leisure-Leagues",
+        "laravel",
+        "report-module"
+    ],
+    "homepage": "https://github.com/leisure-leagues/report-module",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "Leisure Leagues",
+            "role": "Developer"
+        }
+    ],
+    "repositories": [
+        {
+            "type": "path",
+            "url": "../base-module"
+        }
+    ],
+    "require": {
+        "php": "^8.1",
+        "spatie/laravel-package-tools": "^1.12.1",
+        "leisure-leagues/base-module": "dev-master"
+    },
+    "autoload": {
+        "psr-4": {
+            "LeisureLeagues\\ReportModule\\": "src/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "LeisureLeagues\\ReportModule\\ReportModuleServiceProvider"
+            ]
+        }
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true
+}
